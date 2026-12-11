@@ -37,7 +37,7 @@ Card: "align" left|center, "size" (padrão 80). Posição x: número, "center" o
 Big (texto gigante sem card): "font" Anton | Archivo | Black | ExtraBold, "size", "align", "shadow" (cor da sombra dura, opcional),
   "anim" slam | pop | up, "stagger": 0.3 (cada linha entra separada, 0,3 s depois da outra).
 Sticker (etiqueta inclinada): "text", "bg", "fg", "angle", "size".
-Count (número que sobe animado): "to", "from" (0), "prefix", "suffix", "size" (260), "color" ("accent"), "shadow", "t", "dur" (1.2).
+Count (número que sobe animado): "to", "from" (0), "prefix", "suffix", "decimals" (0; 1 mostra 4,1), "size" (260), "color" ("accent"), "shadow", "t", "dur" (1.2).
 Barra de progresso no topo: ligada por padrão; "progress": false no spec para desligar.
 Pill styles: "notif" (branca com bolinha rosa), "ok" (verde com check), "dark" (preta).
 Fim: "bg" (cor sólida, opcional; sem ela usa o degradê da marca) e "accent".
@@ -346,7 +346,10 @@ class Scene:
                     continue
                 if it["type"] == "count":
                     # número que sobe animado (só números que estão nas fontes!)
-                    fmt = lambda v, it=it: it.get("prefix", "") + f"{int(round(v)):,}".replace(",", ".") + it.get("suffix", "")
+                    def fmt(v, it=it):  # formato brasileiro: 1.234 e 4,1 ("decimals": 1 para casas decimais)
+                        d = int(it.get("decimals", 0))
+                        s = f"{v:,.{d}f}" if d else f"{int(round(v)):,}"
+                        return it.get("prefix", "") + s.replace(",", "§").replace(".", ",").replace("§", ".") + it.get("suffix", "")
                     mk = lambda txt, it=it: big([[(txt, it.get("color", "accent"))]], it.get("size", 260), "center",
                                                 it.get("font", "Anton"), it.get("shadow"), pal)
                     final = mk(fmt(it["to"]))
